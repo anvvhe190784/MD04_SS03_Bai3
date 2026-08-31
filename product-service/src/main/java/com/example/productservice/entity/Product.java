@@ -13,8 +13,6 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.ToString;
 
-import java.math.BigDecimal;
-
 @Entity
 @Table(name = "products")
 @Getter
@@ -33,11 +31,8 @@ public class Product {
     private String name;
 
     @Column(nullable = false)
-    private BigDecimal price;
+    private Double price;
 
     @Column(nullable = false)
     private Integer stockQuantity;
-
-    @Column(length = 1000)
-    private String description;
 }

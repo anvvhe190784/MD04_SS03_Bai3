@@ -1,9 +1,8 @@
 package com.example.productservice.service.impl;
 
-import com.example.productservice.dto.ProductRequest;
-import com.example.productservice.dto.ProductResponse;
+import com.example.productservice.dto.ProductRequestDTO;
+import com.example.productservice.dto.ProductResponseDTO;
 import com.example.productservice.entity.Product;
-import com.example.productservice.exception.InsufficientStockException;
 import com.example.productservice.exception.ResourceNotFoundException;
 import com.example.productservice.repository.ProductRepository;
 import com.example.productservice.service.ProductService;
@@ -23,91 +22,46 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     @Transactional
-    public ProductResponse createProduct(ProductRequest request) {
+    public ProductResponseDTO createProduct(ProductRequestDTO request) {
         Product product = Product.builder()
                 .name(request.getName())
                 .price(request.getPrice())
                 .stockQuantity(request.getStockQuantity())
-                .description(request.getDescription())
                 .build();
 
-        Product saved = productRepository.save(product);
-        return mapToResponse(saved);
+        Product savedProduct = productRepository.save(product);
+        return mapToResponseDTO(savedProduct);
     }
 
     @Override
-    public ProductResponse getProductById(Long id) {
+    public ProductResponseDTO getProductById(Long id) {
         Product product = productRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy sản phẩm với ID: " + id));
-        return mapToResponse(product);
+                .orElseThrow(() -> new ResourceNotFoundException("Sản phẩm với ID " + id + " không tồn tại!"));
+        return mapToResponseDTO(product);
     }
 
     @Override
-    public List<ProductResponse> getAllProducts() {
+    public List<ProductResponseDTO> getAllProducts() {
         return productRepository.findAll().stream()
-                .map(this::mapToResponse)
+                .map(this::mapToResponseDTO)
                 .collect(Collectors.toList());
-    }
-
-    @Override
-    public List<ProductResponse> searchProducts(String name) {
-        return productRepository.findByNameContainingIgnoreCase(name).stream()
-                .map(this::mapToResponse)
-                .collect(Collectors.toList());
-    }
-
-    @Override
-    @Transactional
-    public ProductResponse updateProduct(Long id, ProductRequest request) {
-        Product product = productRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy sản phẩm với ID: " + id));
-
-        product.setName(request.getName());
-        product.setPrice(request.getPrice());
-        product.setStockQuantity(request.getStockQuantity());
-        product.setDescription(request.getDescription());
-
-        Product updated = productRepository.save(product);
-        return mapToResponse(updated);
-    }
-
-    @Override
-    @Transactional
-    public ProductResponse updateStock(Long id, int quantityChange) {
-        Product product = productRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy sản phẩm với ID: " + id));
-
-        int newStock = product.getStockQuantity() + quantityChange;
-        if (newStock < 0) {
-            throw new InsufficientStockException("Số lượng tồn kho không đủ. Tồn kho hiện tại: " + product.getStockQuantity());
-        }
-
-        product.setStockQuantity(newStock);
-        Product updated = productRepository.save(product);
-        return mapToResponse(updated);
     }
 
     @Override
     @Transactional
     public void deleteProduct(Long id) {
         if (!productRepository.existsById(id)) {
-            throw new ResourceNotFoundException("Không tìm thấy sản phẩm với ID: " + id);
+            throw new ResourceNotFoundException("Sản phẩm với ID " + id + " không tồn tại!");
         }
         productRepository.deleteById(id);
     }
 
-    @Override
-    public boolean existsById(Long id) {
-        return productRepository.existsById(id);
-    }
-
-    private ProductResponse mapToResponse(Product product) {
-        return ProductResponse.builder()
+    private ProductResponseDTO mapToResponseDTO(Product product) {
+        return ProductResponseDTO.builder()
                 .id(product.getId())
                 .name(product.getName())
                 .price(product.getPrice())
                 .stockQuantity(product.getStockQuantity())
-                .description(product.getDescription())
                 .build();
     }
 }
